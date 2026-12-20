@@ -15,10 +15,11 @@ import lombok.AccessLevel;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class AuthRestConverter {
-    public static AuthResponseDto jwtTokenToAuthResponseDto(String jwtToken, UsuarioEntidade usuarioEntidade) {
+    public static AuthResponseDto jwtTokenToAuthResponseDto(String jwtToken, UsuarioEntidade usuarioEntidade, String refreshToken) {
         return AuthResponseDto.builder()
         .token(jwtToken)
         .usuario(UsuarioRestConverter.EntidadeToUsuarioRecuperarDto(usuarioEntidade))
+        .refreshToken(refreshToken)
         .build();
     }
 

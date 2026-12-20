@@ -13,6 +13,7 @@ import com.cefet.godziny.infraestrutura.exceptions.atividade.RemoverAtividadeSim
 import com.cefet.godziny.infraestrutura.exceptions.atividade.arquivo.ArquivoInvalidoException;
 import com.cefet.godziny.infraestrutura.exceptions.atividade.arquivo.ArquivoNaoEncontradoException;
 import com.cefet.godziny.infraestrutura.exceptions.auth.AuthEmailOuSenhaIncorretoException;
+import com.cefet.godziny.infraestrutura.exceptions.auth.refreshToken.RefreshTokenInvalidoException;
 import com.cefet.godziny.infraestrutura.exceptions.categoria.CategoriaNaoEncontradaException;
 import com.cefet.godziny.infraestrutura.exceptions.categoria.CriarCategoriaIncompletaException;
 import com.cefet.godziny.infraestrutura.exceptions.categoria.RemoverCategoriaComAtividadesException;
@@ -27,9 +28,16 @@ import com.cefet.godziny.infraestrutura.exceptions.usuario.CriarUsuarioIncomplet
 import com.cefet.godziny.infraestrutura.exceptions.usuario.CriarUsuarioNormalSemCursoException;
 import com.cefet.godziny.infraestrutura.exceptions.usuario.RemoverUsuarioComAtividadesException;
 import com.cefet.godziny.infraestrutura.exceptions.usuario.UsuarioNaoEncontradoException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import com.cefet.godziny.infraestrutura.authentication.RefreshTokenCookieService;
+import lombok.RequiredArgsConstructor;
 
 @ControllerAdvice
+@RequiredArgsConstructor
 public class RestExceptionsHandler extends ResponseEntityExceptionHandler {
+
+    private final RefreshTokenCookieService refreshTokenCookieService;
 
     @ExceptionHandler(CriarCursoIncompletoException.class)
     public ResponseEntity<RestDefaultErrorMessage> criarCursoInclompletoException(CriarCursoIncompletoException exception) {
@@ -177,5 +185,20 @@ public class RestExceptionsHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<RestDefaultErrorMessage> usuarioNaoAutorizadoException (UsuarioNaoAutorizadoException exception) {
         RestDefaultErrorMessage error = new RestDefaultErrorMessage(HttpStatus.UNAUTHORIZED, exception.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(RefreshTokenInvalidoException.class)
+    public ResponseEntity<RestDefaultErrorMessage> refreshTokenInvalidoException(RefreshTokenInvalidoException exception) {
+        RestDefaultErrorMessage error = new RestDefaultErrorMessage(
+            HttpStatus.UNAUTHORIZED,
+            "Sessão inválida ou expirada. Realize o login novamente."
+        );
+
+        ResponseCookie cookie = refreshTokenCookieService.removeCookie();
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .header(HttpHeaders.SET_COOKIE, cookie.toString())
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .body(error);
     }
 }

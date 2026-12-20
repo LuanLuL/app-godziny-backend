@@ -1,0 +1,29 @@
+{
+  "properties": [
+    {
+      "name": "godziny.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Secret key used to sign JWT tokens."
+    },
+    {
+      "name": "godziny.jwt.access-expiration-ms",
+      "type": "java.lang.Long",
+      "description": "Access token expiration time in milliseconds."
+    },
+    {
+      "name": "godziny.auth.refresh-expiration-ms",
+      "type": "java.lang.Long",
+      "description": "Refresh token expiration time in milliseconds."
+    },
+    {
+      "name": "godziny.auth.refresh-token.expiration-days",
+      "type": "java.lang.Long",
+      "description": "Refresh token cookie expiration time in days."
+    },
+    {
+      "name": "godziny.auth.cookie.secure",
+      "type": "java.lang.Boolean",
+      "description": "Whether authentication cookies require HTTPS."
+    }
+  ]
+}

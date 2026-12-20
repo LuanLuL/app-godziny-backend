@@ -238,6 +238,36 @@ public class CursoRepositorioJpaTest {
         verify(cursoRepositorioJpaSpring, times(1)).deleteAll();
     }
 
+    @Test
+    @DisplayName("It should find all course IDs associated with a coordinator")
+    void deveBuscarCursosPorCoordenador() {
+        Integer matricula = COORDENADOR.getMatricula();
+
+        List<UUID> cursos = List.of(ID, UUID.randomUUID(), UUID.randomUUID());
+        when(cursoRepositorioJpaSpring.findByAdmin(matricula)).thenReturn(cursos);
+
+        List<UUID> resultado = cursoRepositorio.findByCoordenador(matricula);
+
+        assertThat(resultado).isNotNull();
+        assertThat(resultado).isNotEmpty();
+        assertThat(resultado).hasSize(3);
+        assertThat(resultado).containsExactlyElementsOf(cursos);
+        verify(cursoRepositorioJpaSpring, times(1)).findByAdmin(matricula);
+    }
+
+    @Test
+    @DisplayName("It should return an empty list when the coordinator has no associated courses")
+    void deveRetornarListaVaziaQuandoCoordenadorNaoPossuirCursos() {
+        Integer matricula = COORDENADOR.getMatricula();
+        when(cursoRepositorioJpaSpring.findByAdmin(matricula)).thenReturn(List.of());
+
+        List<UUID> resultado = cursoRepositorio.findByCoordenador(matricula);
+
+        assertThat(resultado).isNotNull();
+        assertThat(resultado).isEmpty();
+        verify(cursoRepositorioJpaSpring, times(1)).findByAdmin(matricula);
+    }
+
 
     private Optional<CursoEntidade> createOptionalCurso(){
         CursoEntidade curso = new CursoEntidade(ID, SIGLA, NOME, CARGA_HORARIA_COMPLEMENTAR, COORDENADOR);

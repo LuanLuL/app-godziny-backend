@@ -12,11 +12,12 @@ import com.cefet.godziny.infraestrutura.persistencia.curso.CursoRepositorioJpa;
 import com.cefet.godziny.infraestrutura.persistencia.usuario.UsuarioEntidade;
 import com.cefet.godziny.infraestrutura.persistencia.usuario.UsuarioRepositorioJpa;
 import com.cefet.godziny.infraestrutura.rest.usuario.UsuarioRestConverter;
+import com.cefet.godziny.utils.validation.EmailUtils;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
 import lombok.*;
 
 @Builder
@@ -57,7 +58,7 @@ public class CriarUsuarioCasoUso {
         if (this.senha.length() < 6) {
             throw new CriarUsuarioIncompletoException("A senha deve ter no mínimo 6 caracteres");
         }
-        if (!isValidEmailAddress(this.email)) {
+        if (!EmailUtils.isValid(this.email)) {
             throw new CriarUsuarioIncompletoException("O email fornecido para o usuário não é válido");
         }
         if(usuarioRepositorioJpa.findByEmailOptional(this.email).isPresent()){
@@ -72,10 +73,6 @@ public class CriarUsuarioCasoUso {
         if(this.tipo == EnumRecursos.ADM && this.cursoSigla != ""){
             throw new CriarUsuarioAdmComCursoException();
         }
-    }
-
-    private boolean isValidEmailAddress(String email) {
-        return email != null && email.matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$");
     }
 
     public Integer createUsuario(UsuarioDto dto) throws Exception{

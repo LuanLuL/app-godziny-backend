@@ -25,15 +25,6 @@ public class ListarAtividadeCasoUso {
         return AtividadeRestConverter.EntidadeToAtividadeRecuperarDto(entidade);
     }
 
-    /*
-    public Page<AtividadeRecuperarDto> listarAtividades(Pageable pageable) {
-        Page<AtividadeRecuperarDto> pageAtividadeDto = atividadeRepositorioJpa.listAtividades(pageable).map(
-            atividadeEntidade -> AtividadeRestConverter.EntidadeToAtividadeRecuperarDto(
-                atividadeEntidade
-        ));
-        return pageAtividadeDto;
-    }
-*/
     private AtividadeRecuperarDto createAtividadeRecuperarDto(AtividadeEntidade atividadeEntidade){
         AtividadeRecuperarDto dto = new  AtividadeRecuperarDto();
         dto.setId(atividadeEntidade.getId());

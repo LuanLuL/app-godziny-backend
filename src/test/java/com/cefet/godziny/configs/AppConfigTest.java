@@ -1,4 +1,4 @@
-package com.cefet.godziny;
+package com.cefet.godziny.configs;
 
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -12,7 +12,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
-import com.cefet.godziny.configs.AppConfig;
 import com.cefet.godziny.infraestrutura.exceptions.usuario.UsuarioNaoEncontradoException;
 import com.cefet.godziny.infraestrutura.persistencia.usuario.UsuarioEntidade;
 import com.cefet.godziny.infraestrutura.persistencia.usuario.UsuarioRepositorioJpa;
@@ -47,8 +46,7 @@ public class AppConfigTest {
         UsuarioEntidade usuarioMock = new UsuarioEntidade();
         usuarioMock.setEmail("existent@example.com");
 
-        when(usuarioRepositorioJpa.findByEmailOptional("existent@example.com"))
-            .thenReturn(Optional.of(usuarioMock));
+        when(usuarioRepositorioJpa.findByEmailOptional("existent@example.com")).thenReturn(Optional.of(usuarioMock));
         UserDetailsService userDetailsService = appConfig.userDetailsService();
         UserDetails userDetails = userDetailsService.loadUserByUsername("existent@example.com");
 
@@ -67,7 +65,6 @@ public class AppConfigTest {
         Exception thrown = assertThrows(UsuarioNaoEncontradoException.class, () -> {
             userDetailsService.loadUserByUsername("nonexistent@example.com");
         });
-
         assertThat(thrown).isNotNull();
         assertThat(thrown.getMessage()).isEqualTo("Usuário não encontrado na base de dados");
     }
